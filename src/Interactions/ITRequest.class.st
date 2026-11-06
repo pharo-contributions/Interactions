@@ -38,7 +38,7 @@ ITRequest >> initialAnswer: aString [
 { #category : 'private' }
 ITRequest >> isValid: answer [
 	^ validationBlock isNil 
-		or: [ (validationBlock value: answer) not ]
+		or: [ validationBlock cull: answer ]
 ]
 
 { #category : 'action' }
@@ -76,7 +76,7 @@ ITRequest >> validationBlock [
 ]
 
 { #category : 'accessing' }
-ITRequest >> validationBlock: aBlock [
+ITRequest >> validateAnswer: aBlock [
 	validationBlock := aBlock
 ]
 

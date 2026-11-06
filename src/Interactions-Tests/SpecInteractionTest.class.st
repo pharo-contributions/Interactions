@@ -66,7 +66,7 @@ SpecInteractionTest >> testCanOpenARequest [
 		title: 'Image name';
 		message: 'Please enter a name:';
 		initialAnswer: 'MyImage';
-		validationBlock: [ :text | text isNotNil and: [ text trimBoth isNotEmpty ] ];
+		validateAnswer: [ :text | text isNotNil and: [ text trimBoth isNotEmpty ] ];
 		yourself.
 
 	widget := backend widgetFor: request.

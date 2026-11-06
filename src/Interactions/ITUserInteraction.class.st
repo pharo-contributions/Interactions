@@ -16,6 +16,13 @@ Class {
 	#package : 'Interactions'
 }
 
+{ #category : 'running' }
+ITUserInteraction class >> useBackend: aBackend during: aBlock [
+	"Interactions created and run in the current process use aBackend during aBlock (e.g. ITTestBackend)"
+
+	^ ITCurrentBackend value: aBackend during: aBlock
+]
+
 { #category : 'accessing' }
 ITUserInteraction >> application [
 
@@ -31,7 +38,13 @@ ITUserInteraction >> application: anObject [
 { #category : 'private' }
 ITUserInteraction >> backend [
 
-	^ SpecInteraction default
+	^ ITCurrentBackend value
+]
+
+{ #category : 'private' }
+ITUserInteraction >> isValid: answer [
+
+	^ true
 ]
 
 { #category : 'accessing' }

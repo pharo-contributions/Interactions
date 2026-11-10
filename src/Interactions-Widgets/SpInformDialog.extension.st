@@ -1,10 +1,10 @@
 Extension { #name : 'SpInformDialog' }
 
 { #category : '*Interactions-Widgets' }
-SpInformDialog class >> for: anITInformation [ 
+SpInformDialog class >> for: anITInformation [
 
 	^ (self newApplication: anITInformation application owner: anITInformation parentWindow)
 		title: anITInformation title;
-		label: anITInformation message;
+		in: [ :dialog | anITInformation message ifNotNil: [ :aString | dialog message: aString ] ];
 		yourself
 ]

@@ -34,12 +34,14 @@ SpecInteraction >> widgetForConfirmation: aConfirmation [
 SpecInteraction >> widgetForFileRequest: aFileRequest [
 	| fileDialog |
 
-	fileDialog := aFileRequest application newOpenFile.
+	fileDialog := (aFileRequest application ifNil: [ SpApplication defaultApplication ]) newOpenFile.
 
 	aFileRequest isForFileOpening
 		ifTrue: [ fileDialog beOpenFile ]
 		ifFalse: [ fileDialog beOpenDirectory ].
 	
+	aFileRequest title ifNotNil: [ :title | fileDialog title: title ].
+	aFileRequest parentWindow ifNotNil: [ :window | fileDialog parentWindow: window ].
 	aFileRequest currentFolder ifNotNil: [ :folder | fileDialog path: folder ].
 	aFileRequest filter 
 		ifNotNil: [ :filter | fileDialog addFilter: filter ].

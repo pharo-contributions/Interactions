@@ -5,8 +5,8 @@ SpConfirmDialog class >> for: aConfirmation [
 
 	^ (self newApplication: aConfirmation application owner: aConfirmation parentWindow)
 		  title: aConfirmation title;
-		  message: aConfirmation message;
 		  acceptLabel: aConfirmation yesLabel;
 		  cancelLabel: aConfirmation noLabel;
+		  in: [ :dialog | aConfirmation message ifNotNil: [ :aString | dialog message: aString ] ];
 		  yourself
 ]

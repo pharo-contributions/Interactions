@@ -36,26 +36,8 @@ SpecInteractionTest >> testCanOpenAConfirmation [
 	
 	window := widget window.
 	self assert: window title equals: confirm title.
-	self assert: widget label equals: confirm message.
+	self assert: widget message equals: confirm message.
 	self assertCollection: (window buttons collect: #label) hasSameElements: #('no' 'delete')
-]
-
-{ #category : 'tests' }
-SpecInteractionTest >> testCanOpenAFileRequest [
-
-	| fileRequest window |
-	fileRequest := ITFileRequest new
-		title: 'Image file to open?';
-		filter: '.image';
-		currentFolder: FileLocator home.
-		
-	widget := backend widgetFor: fileRequest.
-	widget open.
-	
-	window := widget window.
-	self assert: window title equals: fileRequest title.
-	self assert: widget fileNavigationSystem filtersDropList selectedItem basename equals: '.image'.
-	self assert: widget fileNavigationSystem currentDirectory equals: FileLocator home.
 ]
 
 { #category : 'tests' }
@@ -74,8 +56,22 @@ SpecInteractionTest >> testCanOpenARequest [
 
 	window := widget window.
 	self assert: window title equals: request title.
-	self assert: widget label equals: request message.
+	self assert: widget message equals: request message.
 	self assert: widget textInputPresenter text equals: request initialAnswer
+]
+
+{ #category : 'tests' }
+SpecInteractionTest >> testCanOpenARequestWithoutMessage [
+
+	| request |
+	request := ITRequest new
+		title: 'Image name';
+		yourself.
+
+	widget := backend widgetFor: request.
+	widget doInteraction.
+
+	self assert: widget window title equals: request title
 ]
 
 { #category : 'tests' }
@@ -94,7 +90,7 @@ SpecInteractionTest >> testCanOpenAUIChoice [
 
 	window := widget window.
 	self assert: window title equals: choice title.
-	self assert: widget getLabel equals: choice message
+	self assert: widget message equals: choice message
 ]
 
 { #category : 'tests' }
@@ -110,14 +106,59 @@ SpecInteractionTest >> testCanOpenAnInformation [
 	
 	window := widget window.
 	self assert: window title equals: inform title.
-	self assert: widget label equals: inform message.
+	self assert: widget message equals: inform message.
 	self assertCollection: (window buttons collect: #label) hasSameElements: #('Ok')
+]
+
+{ #category : 'tests' }
+SpecInteractionTest >> testCanOpenAFileRequest [
+
+	| fileRequest folder dialog |
+	folder := FileSystem memory root.
+	fileRequest := ITFileRequest new
+		title: 'Image file to open?';
+		filter: '.image';
+		currentFolder: folder;
+		yourself.
+
+	dialog := backend widgetFor: fileRequest.
+
+	self assert: dialog isOpenFile.
+	self assert: dialog title equals: fileRequest title.
+	self assert: dialog filters equals: #( '.image' ).
+	self assert: dialog path equals: folder
+]
+
+{ #category : 'tests' }
+SpecInteractionTest >> testCanOpenAFolderRequest [
+
+	| fileRequest folder dialog |
+	folder := FileSystem memory root.
+	fileRequest := ITFileRequest new
+		beForFolderOpening;
+		title: 'Folder to open?';
+		currentFolder: folder;
+		yourself.
+
+	dialog := backend widgetFor: fileRequest.
+
+	self assert: dialog isOpenDirectory.
+	self assert: dialog title equals: fileRequest title.
+	self assert: dialog path equals: folder
+]
+
+{ #category : 'helpers' }
+SpecInteractionTest >> morphicFileDialogFor: aFileRequest [
+
+	(Smalltalk hasClassNamed: #StOpenFilePresenter)
+		ifFalse: [ self skip: 'Morphic file dialogs (NewTools) not loaded' ].
+	^ SpMorphicBackend new newFileDialogFor: (backend widgetFor: aFileRequest)
 ]
 
 { #category : 'tests' }
 SpecInteractionTest >> testCanSelectAFile [
 
-	| fileRequest fs file bImage |
+	| fileRequest fs bImage dialog |
 	fs := FileSystem memory.
 	(fs root / 'a.image') ensureCreateFile.
 	bImage := (fs root / 'b.image') ensureCreateFile.
@@ -126,20 +167,18 @@ SpecInteractionTest >> testCanSelectAFile [
 		filter: '.image';
 		currentFolder: fs root;
 		yourself.
-		
-	widget := backend widgetFor: fileRequest.
-	widget doInteraction.
-	widget selectFile: bImage.
-	file := widget confirm.
-	
-	self assert: widget fileNavigationSystem currentDirectory equals: fs root.
-	self assert: file equals: bImage
+
+	dialog := self morphicFileDialogFor: fileRequest.
+	dialog selectFile: bImage.
+
+	self assert: dialog fileNavigationSystem currentDirectory equals: fs root.
+	self assert: dialog selectedEntry equals: bImage
 ]
 
 { #category : 'tests' }
 SpecInteractionTest >> testCanSelectAFolder [
 
-	| fileRequest fs folder bFolder |
+	| fileRequest fs bFolder dialog |
 	fs := FileSystem memory.
 	(fs root / 'a') ensureCreateDirectory.
 	bFolder := (fs root / 'b') ensureCreateDirectory.
@@ -148,12 +187,10 @@ SpecInteractionTest >> testCanSelectAFolder [
 		title: 'Folder to open?';
 		currentFolder: fs root;
 		yourself.
-		
-	widget := backend widgetFor: fileRequest.
-	widget doInteraction.
-	widget selectFile: bFolder.
-	folder := widget confirm.
-	
-	self assert: widget fileNavigationSystem currentDirectory equals: fs root.
-	self assert: folder equals: bFolder
+
+	dialog := self morphicFileDialogFor: fileRequest.
+	dialog selectFile: bFolder.
+
+	self assert: dialog fileNavigationSystem currentDirectory equals: fs root.
+	self assert: dialog selectedEntry equals: bFolder
 ]

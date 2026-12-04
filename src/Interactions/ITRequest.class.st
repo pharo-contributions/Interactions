@@ -26,6 +26,11 @@ ITRequest >> entryCompletion: anEntryCompletion [
 ]
 
 { #category : 'accessing' }
+ITRequest >> initialAnswer [
+	^ initialAnswer
+]
+
+{ #category : 'accessing' }
 ITRequest >> initialAnswer: aString [
 	initialAnswer := aString
 ]
@@ -33,7 +38,7 @@ ITRequest >> initialAnswer: aString [
 { #category : 'private' }
 ITRequest >> isValid: answer [
 	^ validationBlock isNil 
-		or: [ (validationBlock value: answer) not ]
+		or: [ validationBlock cull: answer ]
 ]
 
 { #category : 'action' }
@@ -45,18 +50,16 @@ ITRequest >> multiLineRequest [
 
 { #category : 'action' }
 ITRequest >> request [
-	| answer |
-	[ answer := UIManager default
-		request: message
-		initialAnswer: initialAnswer ]
-		doWhileTrue: [ answer isNotNil and: [ self isValid: answer ] ].
-	"answer is nil when the user press cancels. That's a possible answer we have to accept."
-	^ answer
+	^ (self backend widgetFor: self) openModal
 ]
 
 { #category : 'action' }
 ITRequest >> requestPassword [
-	UIManager default requestPassword: message
+	| dialog |
+
+	dialog := self backend widgetFor: self.
+	dialog bePassword.
+	^ dialog openModal
 ]
 
 { #category : 'action' }
@@ -68,6 +71,17 @@ ITRequest >> requestWithEntryCompletion [
 ]
 
 { #category : 'accessing' }
-ITRequest >> validationBlock: aBlock [
+ITRequest >> validationBlock [
+	^ validationBlock
+]
+
+{ #category : 'accessing' }
+ITRequest >> validateAnswer: aBlock [
 	validationBlock := aBlock
+]
+
+{ #category : 'private' }
+ITRequest >> widgetFor: aBackend [
+
+	^ aBackend widgetForRequest: self
 ]

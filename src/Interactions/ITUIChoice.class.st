@@ -14,13 +14,23 @@ Class {
 }
 
 { #category : 'accessing' }
+ITUIChoice >> displayBlock [
+	^ displayBlock
+]
+
+{ #category : 'accessing' }
 ITUIChoice >> displayBlock: aBlock [ 
 	displayBlock := aBlock 
 ]
 
 { #category : 'initialization' }
 ITUIChoice >> initialize [ 
-	displayBlock := [ :item | item name ]
+	displayBlock := [ :item | item ]
+]
+
+{ #category : 'accessing' }
+ITUIChoice >> items [
+	^ items
 ]
 
 { #category : 'accessing' }
@@ -30,10 +40,11 @@ ITUIChoice >> items: aCollection [
 
 { #category : 'running' }
 ITUIChoice >> run [
-	UIManager default
-		chooseFrom: (displayBlock value: items)
-		values: items
-		lines: #()
-		message: message
-		title: title
+	^ (self backend widgetFor: self) openModal
+]
+
+{ #category : 'private' }
+ITUIChoice >> widgetFor: aBackend [
+
+	^ aBackend widgetForUIChoice: self
 ]

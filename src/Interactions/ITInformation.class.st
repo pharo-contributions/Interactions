@@ -40,6 +40,18 @@ ITInformation >> beAlert [
 	title ifNil: [ title := 'Alert!' translated ]
 ]
 
+{ #category : 'action' }
+ITInformation >> inform [
+
+	^ (self backend widgetFor: self) openModal
+]
+
+{ #category : 'action' }
+ITInformation >> show [
+
+	^ self inform
+]
+
 { #category : 'accessing' }
 ITInformation >> type [ 
 	^ type

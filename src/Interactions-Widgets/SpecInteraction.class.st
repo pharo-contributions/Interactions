@@ -32,23 +32,37 @@ SpecInteraction >> widgetForConfirmation: aConfirmation [
 
 { #category : 'accessing' }
 SpecInteraction >> widgetForFileRequest: aFileRequest [
+	| fileDialog |
 
-	| widget widgetClass |
-	widgetClass := aFileRequest isForFileOpening
-		               ifTrue: [ StOpenFilePresenter ]
-		               ifFalse: [ StOpenDirectoryPresenter ].
-	widget := widgetClass for: aFileRequest.
+	fileDialog := (aFileRequest application ifNil: [ SpApplication defaultApplication ]) newOpenFile.
+
+	aFileRequest isForFileOpening
+		ifTrue: [ fileDialog beOpenFile ]
+		ifFalse: [ fileDialog beOpenDirectory ].
 	
-	aFileRequest currentFolder ifNotNil: [ :folder | widget openFolder: folder ].
-	aFileRequest filter ifNotNil: [ :filter |
-		widget fileNavigationSystem filter:
-			(StCustomExtensionsFilter extensions: { filter }) ].
+	aFileRequest title ifNotNil: [ :title | fileDialog title: title ].
+	aFileRequest parentWindow ifNotNil: [ :window | fileDialog parentWindow: window ].
+	aFileRequest currentFolder ifNotNil: [ :folder | fileDialog path: folder ].
+	aFileRequest filter 
+		ifNotNil: [ :filter | fileDialog addFilter: filter ].
 
-	^ widget
+	^ fileDialog
 ]
 
 { #category : 'accessing' }
 SpecInteraction >> widgetForInformation: anITInformation [ 
 
 	^ SpInformDialog for: anITInformation
+]
+
+{ #category : 'accessing' }
+SpecInteraction >> widgetForRequest: aRequest [
+
+	^ SpRequestDialog for: aRequest
+]
+
+{ #category : 'accessing' }
+SpecInteraction >> widgetForUIChoice: aUIChoice [
+
+	^ SpSelectDialog for: aUIChoice
 ]
